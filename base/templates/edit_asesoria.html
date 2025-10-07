@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <h2>Editar Asesoría</h2>
+  <form method="post">
+    <label>Título: 
+      <input name="title" value="{{ data.title }}" required>
+    </label><br>
+    
+    <label>Fecha y Hora: 
+      <input type="datetime-local" name="date" value="{{ data.date }}" required>
+    </label><br>
+    
+    <label>Duración (horas): 
+      <input type="number" step="0.5" min="0.5" max="8" name="duration" value="{{ data.duration }}" required>
+    </label><br>
+    
+    <label>Notas (opcional): 
+      <input name="notes" value="{{ data.notes if data.notes }}" maxlength="255">
+    </label><br>
+    
+    <label>Tutor: 
+      <select name="tutor_id">
+        <option value="">-- Sin asignar --</option>
+        {% for t in tutors %}
+          <option value="{{ t.id }}" {% if data.tutor_id == t.id %}selected{% endif %}>
+            {{ t.first_name }} {{ t.last_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label><br>
+    
+    {% if tutors %}
+      <p class="small">Tutores disponibles (excluyendo tu usuario)</p>
+    {% else %}
+      <p class="small">No hay otros usuarios disponibles como tutores</p>
+    {% endif %}
+    
+    <button type="submit">Actualizar</button>
+    <a href="{{ url_for('asesorias') }}">Cancelar</a>
+  </form>
+{% endblock %}

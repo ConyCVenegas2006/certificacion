@@ -1,0 +1,56 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <div class="header">
+    <h2>Bienvenido/a, {{ session.user_name }}</h2>
+    <div class="actions">
+      <a href="{{ url_for('new_asesoria') }}" class="btn-primary">Nueva Asesoría</a>
+      <a href="{{ url_for('logout') }}" class="btn-secondary">Cerrar sesión</a>
+    </div>
+  </div>
+  
+  <h3>Asesorías Próximas</h3>
+  
+  {% if asesorias %}
+    <table>
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Fecha</th>
+          <th>Duración</th>
+          <th>Solicitante</th>
+          <th>Tutor</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in asesorias %}
+        <tr {% if a.requester_id == session.user_id %}class="my-asesoria"{% endif %}>
+          <td>{{ a.title }}</td>
+          <td>{{ a.date }}</td>
+          <td>{{ a.duration }} hrs</td>
+          <td>{{ a.requester_name }} {{ a.requester_lastname }}</td>
+          <td>
+            {% if a.tutor_id %}
+              {{ a.tutor_name }} {{ a.tutor_lastname }}
+            {% else %}
+              <em>Sin asignar</em>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('detail_asesoria', aid=a.id) }}">Ver</a>
+            {% if a.requester_id == session.user_id %}
+              | <a href="{{ url_for('edit_asesoria', aid=a.id) }}">Editar</a>
+              | <form action="{{ url_for('delete_asesoria', aid=a.id) }}" method="post" style="display:inline;">
+                  <button type="submit" onclick="return confirm('¿Confirmas eliminar esta asesoría?')">Eliminar</button>
+                </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No hay asesorías programadas para el futuro.</p>
+    <p><a href="{{ url_for('new_asesoria') }}">Crear la primera asesoría</a></p>
+  {% endif %}
+{% endblock %}

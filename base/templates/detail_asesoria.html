@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <h2>Detalle de Asesoría</h2>
+  <div class="asesoria-detail">
+    <p><strong>Título:</strong> {{ a.title }}</p>
+    <p><strong>Fecha:</strong> {{ a.date }}</p>
+    <p><strong>Duración:</strong> {{ a.duration }} horas</p>
+    <p><strong>Notas:</strong> {{ a.notes if a.notes else 'Sin notas' }}</p>
+    <p><strong>Solicitante:</strong> {{ a.requester_name }} {{ a.requester_lastname }}</p>
+    
+    {% if a.requester_id == user_id %}
+      <!-- El dueño puede cambiar el tutor directamente desde aquí -->
+      <form method="post" action="{{ url_for('update_tutor_asesoria', aid=a.id) }}" style="margin: 15px 0;">
+        <p><strong>Tutor:</strong></p>
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+          <select id="tutor_id" name="tutor_id" style="flex: 1;">
+            <option value="">-- Sin asignar --</option>
+            {% for t in tutors %}
+              <option value="{{ t.id }}" {% if a.tutor_id == t.id %}selected{% endif %}>
+                {{ t.first_name }} {{ t.last_name }}
+              </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn-primary" style="white-space: nowrap;">Actualizar Tutor</button>
+        </div>
+      </form>
+    {% else %}
+      <!-- Solo lectura si no eres el dueño -->
+      <p><strong>Tutor:</strong> 
+        {% if a.tutor_id %}
+          {{ a.tutor_name }} {{ a.tutor_lastname }}
+        {% else %}
+          Sin asignar
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+  
+  <div class="actions">
+    {% if a.requester_id == user_id %}
+      <a href="{{ url_for('edit_asesoria', aid=a.id) }}" class="btn-primary">Editar Todo</a>
+      <form method="post" action="{{ url_for('delete_asesoria', aid=a.id) }}" style="display: inline;">
+        <button type="submit" class="btn-danger" onclick="return confirm('¿Estás seguro de eliminar esta asesoría?')">Eliminar</button>
+      </form>
+    {% endif %}
+    <a href="{{ url_for('asesorias') }}" class="btn-secondary">Volver</a>
+  </div>
+{% endblock %}

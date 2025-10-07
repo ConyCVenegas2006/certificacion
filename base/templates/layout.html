@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Asesorías</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div>
+        {% for cat, msg in messages %}
+          <div class="flash"><strong>{{cat}}:</strong> {{msg}}</div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <script>
+      // Simple client-side validators used across pages
+      function validateRegister(form){
+        const first = form.first_name.value.trim();
+        const last = form.last_name.value.trim();
+        const email = form.email.value.trim();
+        const pass = form.password.value;
+        const conf = form.confirm.value;
+        const re = /^[\w\.-]+@[\w\.-]+\.\w+$/;
+        if(first.length < 2){ alert('El nombre debe tener al menos 2 caracteres'); return false }
+        if(last.length < 2){ alert('El apellido debe tener al menos 2 caracteres'); return false }
+        if(!re.test(email)){ alert('Email inválido'); return false }
+        if(pass.length === 0){ alert('La contraseña es obligatoria'); return false }
+        if(pass !== conf){ alert('La confirmación de la contraseña no coincide'); return false }
+        return true
+      }
+
+      function validateAsesoria(form){
+        const title = form.title.value.trim();
+        const date = form.date.value;
+        const duration = parseFloat(form.duration.value);
+        const notes = form.notes.value || '';
+        if(!title){ alert('El título es obligatorio'); return false }
+        if(!date){ alert('La fecha es obligatoria'); return false }
+        const d = new Date(date);
+        const now = new Date();
+        if(isNaN(d.getTime())){ alert('Formato de fecha inválido'); return false }
+        if(d < now){ alert('No puedes usar una fecha en el pasado'); return false }
+        if(isNaN(duration)){ alert('La duración debe ser un número'); return false }
+        if(duration <= 0 || duration > 8){ alert('La duración debe ser positiva y máximo 8 horas'); return false }
+        if(notes.length > 50){ alert('Notas no puede tener más de 50 caracteres'); return false }
+        return true
+      }
+
+      // Attach handlers conditionally
+      document.addEventListener('DOMContentLoaded', ()=>{
+        const reg = document.querySelector('form[action="/register"]');
+        if(reg) reg.addEventListener('submit', function(e){ if(!validateRegister(this)) e.preventDefault() });
+        const create = document.querySelector('form[action="/asesorias/new"]');
+        if(create) create.addEventListener('submit', function(e){ if(!validateAsesoria(this)) e.preventDefault() });
+        const edit = document.querySelectorAll('form');
+        // attach to edit forms by presence of /edit in action
+        edit.forEach(f=>{ if(f.action && f.action.includes('/edit')) f.addEventListener('submit', function(e){ if(!validateAsesoria(this)) e.preventDefault() }) })
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <h2>Registro</h2>
+  <form method="post">
+    <label>Nombre: <input name="first_name" value="{{ data.first_name if data }}"></label><br>
+    <label>Apellido: <input name="last_name" value="{{ data.last_name if data }}"></label><br>
+    <label>Email: <input type="email" name="email" value="{{ data.email if data }}"></label><br>
+    <label>Password: <input type="password" name="password"></label><br>
+    <label>Confirm: <input type="password" name="confirm"></label><br>
+    <button type="submit">Registrar</button>
+  </form>
+  <p>¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></p>
+{% endblock %}
